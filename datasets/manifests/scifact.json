@@ -1,0 +1,14 @@
+{
+  "id": "scifact",
+  "distribution": "BEIR SciFact",
+  "original_source": "https://github.com/allenai/scifact",
+  "citation": "https://aclanthology.org/2020.emnlp-main.609/",
+  "license_reference": "https://github.com/allenai/scifact/blob/master/LICENSE.md",
+  "archive": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip",
+  "archive_md5": "5f7d1de60b170fc8027bb7898e2efca1",
+  "documents": 5183,
+  "queries": 1109,
+  "train_queries": 809,
+  "test_queries": 300,
+  "qrels_columns": ["query-id", "corpus-id", "score"]
+}

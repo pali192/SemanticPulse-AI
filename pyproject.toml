@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "semanticpulse"
+version = "0.1.0"
+description = "Hybrid Search & Web Intelligence Platform"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "elasticsearch==8.19.1",
+  "fastapi==0.135.1",
+  "httpx==0.28.1",
+  "jinja2==3.1.6",
+  "pydantic-settings==2.13.1",
+  "uvicorn==0.41.0",
+]
+
+[project.optional-dependencies]
+model = ["sentence-transformers==5.3.0", "transformers==4.57.6", "torch==2.10.0"]
+llm = ["openai==2.26.0", "anthropic==0.84.0"]
+
+[dependency-groups]
+dev = ["pytest==9.0.2", "pytest-cov==7.0.0", "ruff==0.15.5"]
+
+[project.scripts]
+semanticpulse = "semanticpulse.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/semanticpulse"]
+
+[tool.uv]
+environments = ["sys_platform == 'darwin'", "sys_platform == 'linux'"]
+required-environments = ["sys_platform == 'linux' and platform_machine == 'aarch64'"]
+sources = { torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }] }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".cache", ".venv-bootstrap", "datasets/generated", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["real: requires running Elasticsearch and cached MiniLM weights"]

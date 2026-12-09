@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/**
+!datasets/
+!datasets/sample/
+!datasets/sample/**
+**/__pycache__/

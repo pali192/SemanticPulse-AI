@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SemanticPulse AI | Search Workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+  <script defer src="{{ url_for('static', path='app.js') }}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="shell header-layout">
+      <a class="brand" href="#search"><span class="mark" aria-hidden="true">∿</span>SemanticPulse <span>AI</span></a>
+      <nav aria-label="Workspace">
+        <a href="#search" aria-current="page">Search</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#system">System</a>
+      </nav>
+      <a class="api-link" href="/docs">API docs ↗</a>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section id="search" class="view" aria-labelledby="search-title">
+      <header class="intro">
+        <p class="eyebrow">Hybrid Search &amp; Web Intelligence Platform</p>
+        <h1 id="search-title">Search workspace</h1>
+        <p>Explore your indexed collection using keywords, semantic similarity, or both.</p>
+      </header>
+      <form id="search-form" class="card search-card">
+        <label for="query">Search query</label>
+        <div class="query-row">
+          <input id="query" name="query" type="search" maxlength="500" required placeholder="Enter a question, topic, or phrase">
+          <button type="submit" class="primary">Search <span aria-hidden="true">↗</span></button>
+        </div>
+        <fieldset class="modes">
+          <legend>Retrieval strategy</legend>
+          <label><input name="mode" type="radio" value="keyword"><span>Keyword</span></label>
+          <label><input name="mode" type="radio" value="semantic"><span>Semantic</span></label>
+          <label><input name="mode" type="radio" value="hybrid" checked><span>Hybrid</span></label>
+        </fieldset>
+        <p id="strategy-note" class="subtle" data-semantic-indexing="{{ 'passage' if passages else 'document' }}">{{ "Fuses keyword ranks with document ranks from best matching passages." if passages else "Fuses keyword ranks with ranks from document embeddings." }}</p>
+        <details class="filter-panel">
+          <summary>Metadata filters</summary>
+          <div class="filters">
+            <label>Dataset<select id="dataset" name="dataset"><option value="">All datasets</option></select></label>
+            <label>Source<select id="source" name="source"><option value="">All sources</option></select></label>
+            <label>Tag<select id="tag" name="tag"><option value="">All tags</option></select></label>
+            <label>Published from<input name="published_from" type="date"></label>
+            <label>Published to<input name="published_to" type="date"></label>
+            <label>Result limit<input name="top_k" type="number" min="1" max="50" placeholder="Default"></label>
+          </div>
+          <p id="filter-note" class="subtle" hidden></p>
+        </details>
+      </form>
+      <div class="workspace-grid">
+        <section aria-labelledby="results-title">
+          <div class="section-header"><h2 id="results-title">Search results</h2><p id="search-meta"></p></div>
+          <p id="search-status" class="card empty" role="status">Results will appear after you run a search.</p>
+          <ol id="results" class="result-list"></ol>
+        </section>
+        <aside class="card answer-card" aria-labelledby="answer-title">
+          <div class="section-header"><h2 id="answer-title">Grounded answer</h2><span id="provider-badge" class="badge">{{ "Ready" if provider.ready else ("Setup required" if provider.enabled else "Disabled") }}</span></div>
+          <p class="subtle">{{ provider.message }}</p>
+          <button type="button" class="secondary" id="answer-button" {% if not provider.ready %}disabled{% endif %}>Generate Answer</button>
+          <p id="answer-status" role="status" hidden></p>
+          <div id="answer-text"></div>
+          <ul id="citations"></ul>
+        </aside>
+      </div>
+    </section>
+    <section id="evaluation" class="view" aria-labelledby="eval-title" hidden>
+      <header class="intro"><h1 id="eval-title">Retrieval evaluation</h1><p>Compare retrieval quality and latency across search strategies.</p></header>
+      <div id="evaluation-content" aria-live="polite"></div>
+    </section>
+    <section id="system" class="view" aria-labelledby="system-title" hidden>
+      <header class="intro"><h1 id="system-title">System information</h1><p>Inspect Elasticsearch, the embedding model and in-process search metrics.</p></header>
+      <div id="system-content" aria-live="polite"></div>
+    </section>
+    <dialog id="document-preview" aria-labelledby="document-title">
+      <div class="section-header"><h2 id="document-title">Document preview</h2><form method="dialog"><button class="secondary">Close</button></form></div>
+      <div id="document-body" aria-live="polite"></div>
+    </dialog>
+  </main>
+  <footer class="shell">SemanticPulse AI <span>Local search workspace</span></footer>
+</body>
+</html>

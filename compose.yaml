@@ -1,0 +1,50 @@
+name: semanticpulse
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - elasticsearch:/usr/share/elasticsearch/data
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 10s
+      timeout: 7s
+      retries: 12
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      MODEL_CACHE_DIR: /app/.cache/models
+      EVALUATION_PATH: /app/artifacts/latest.json
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - models:/app/.cache/models
+      - artifacts:/app/artifacts
+      - ./datasets:/app/datasets:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  elasticsearch:
+  models:
+  artifacts:
